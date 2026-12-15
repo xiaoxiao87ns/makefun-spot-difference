@@ -115,7 +115,7 @@
     ctx.fillStyle = '#f5ead6';
     var lines = [
       'Click a flaw on either plate. Found flaws get a numbered ring; REMAIN counts what is left.',
-      'ONE lens per scene: spend it to reveal a flaw at +50, or bank it - last flaw unaided pays DOUBLE.',
+      'ONE lens per scene: spend it to reveal a flaw at +50, or seal the bank - last flaw unaided pays TRIPLE, wrong x80.',
       'Wrong clicks cost -40, plant a fog patch, and jolt the tide-plate. Streaks pay +10 a step.'
     ];
     lines.forEach(function (ln, i) { ctx.fillText(ln, 214, 552 + i * 26); });
@@ -222,17 +222,17 @@
     ctx.fillStyle = '#cfc0a4';
     var rows = [
       'base ' + L.base + '  (finds x100' + (L.lensFinds ? ', lens find at +50 half' : '') + ')',
-      'streak bonus +' + L.streakBonus + '  -  wrong ' + L.wrongCount + ' x40 = -' + (L.wrongCount * 40)
+      'streak bonus +' + L.streakBonus + '  -  wrong clicks = -' + (L.wrongCost || 0)
     ];
-    if (L.bankBonus > 0) rows.push('LENS BANKED: last flaw unaided doubled +' + L.bankBonus);
+    if (L.bankBonus > 0) rows.push('LENS BANKED: last flaw unaided tripled +' + L.bankBonus);
     var rowsY = 278;
     rows.forEach(function (r, i) { ctx.fillText(r, 640, rowsY + i * 26); });
 
     var verdictY = rowsY + rows.length * 26 + 20;
     var verdict, vfill;
-    if (st.lensBanked) { verdict = 'LENS BANKED UNAIDED - DOUBLE PAID'; vfill = '#ffb02e'; }
+    if (st.lensBanked) { verdict = 'LENS BANKED UNAIDED - TRIPLE PAID'; vfill = '#ffb02e'; }
     else if (st.line.lensFinds > 0) { verdict = 'LENS SPENT - REVEALED AT HALF SCORE'; vfill = '#35d3e8'; }
-    else { verdict = 'LENS UNUSED'; vfill = '#e8d9bd'; }
+    else { verdict = 'LENS UNUSED - NO BANK BONUS'; vfill = '#e8d9bd'; }
     ctx.font = 'bold 21px Verdana, sans-serif';
     ctx.fillStyle = vfill;
     ctx.fillText(verdict, 640, verdictY);
@@ -322,7 +322,7 @@
     }
     ctx.font = '15px Verdana, sans-serif';
     ctx.fillStyle = '#9c8f78';
-    ctx.fillText('Accuracy = finds / (finds + wrong clicks). Lens banked = cleared with the lens unspent.', 640, 556);
+    ctx.fillText('Accuracy = finds / (finds + wrong clicks). Lens banked = sealed with B and cleared unaided.', 640, 556);
 
     var b1 = regBtn(app, 'title', 24, 592, 260, 54);
     bigButton(ctx, b1, 'TITLE [Esc]', null, '#ffb02e');

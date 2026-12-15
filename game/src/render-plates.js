@@ -45,12 +45,12 @@
     ctx.restore();
   }
 
-  function drawPlateScene(ctx, lay, rect, scene, side, plateShown) {
+  function drawPlateScene(ctx, lay, rect, scene, side, plateShown, shake) {
     ctx.save();
     ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
     ctx.translate(rect.x, rect.y);
     ctx.scale(lay.scale, lay.scale);
-    if (side === 'R') ctx.translate(plateShown, 0);
+    if (side === 'R') ctx.translate(plateShown + (shake || 0), 0);
     TT.drawBackground(ctx, scene.zone, scene.meta.zoneIdx);
     var objs = side === 'R' ? scene.right : scene.left;
     for (var i = 0; i < objs.length; i++) TT.drawObject(ctx, objs[i]);
@@ -66,8 +66,14 @@
     ctx.fillStyle = '#171008';
     ctx.fillRect(0, 0, 1280, 720);
 
+    // wrong-click shake: 320ms, 3 damped oscillations on the tide plate
+    var shake = 0;
+    if (app.wrongAt && app.time - app.wrongAt < 320) {
+      var sa = (app.time - app.wrongAt) / 320;
+      shake = Math.sin(sa * Math.PI * 3) * (1 - sa) * 9;
+    }
     drawPlateScene(ctx, lay, lay.left, scene, 'L', 0);
-    drawPlateScene(ctx, lay, lay.right, scene, 'R', st.plateShown);
+    drawPlateScene(ctx, lay, lay.right, scene, 'R', st.plateShown, shake);
 
     // frames + labels
     [lay.left, lay.right].forEach(function (r, i) {
@@ -112,6 +118,12 @@
       if (app.lensPulseUntil && app.time < app.lensPulseUntil && viaLens) {
         pulse = (app.lensPulseUntil - app.time) / 700;
       }
+      // find pop: newest marker swells and settles over the 450ms flash
+      if (idx === st.foundOrder.length - 1 && app.flash && app.time < app.flash.until) {
+        var ageMs = 450 - (app.flash.until - app.time);
+        var pop = Math.sin(Math.min(1, Math.max(0, ageMs / 450)) * Math.PI) * 1.3;
+        if (pop > pulse) pulse = pop;
+      }
       drawMarker(ctx,
         lay.left.x + d.lx * lay.scale, lay.left.y + d.ly * lay.scale,
         idx + 1, viaLens, pulse);
@@ -138,7 +150,7 @@
       ctx.globalAlpha = 1;
       ctx.fillStyle = '#39424a';
       ctx.font = 'bold 15px Verdana, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('FOG -40', cx, cy);
+      ctx.fillText('FOG -' + (f.cost || 40), cx, cy);
       ctx.restore();
     });
 

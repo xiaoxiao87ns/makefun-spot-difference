@@ -15,6 +15,7 @@
     lensMarkerId: null,
     lensPulseUntil: 0,
     wrongFlashUntil: 0,
+    wrongAt: 0,
     rewardAt: 0,
     atlasIndex: 0,
     screenButtons: [],
@@ -64,6 +65,7 @@
     } else if (res.result === 'wrong') {
       TT.sfx('wrong');
       app.wrongFlashUntil = app.time + 500;
+      app.wrongAt = app.time;
     } else if (res.result === 'already') {
       TT.sfx('already');
     }

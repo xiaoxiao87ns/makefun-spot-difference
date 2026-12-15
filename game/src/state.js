@@ -5,8 +5,9 @@
 // Scoring (printed on the playfield as one arithmetic line):
 //   manual find  +100, plus streak bonus min(streak,9) x10
 //   lens find    +50 (half of 100, streak untouched), once per scene
-//   last find unaided with the lens unspent: +100 extra (base doubled)
-//   wrong click  -40, streak reset, fog patch planted, plate jolts
+//   sealed bank (press B): last find unaided pays +200 extra (base tripled),
+//     but wrong clicks then cost -80 and the plate slides harder every find
+//   wrong click  -40 (-80 while banked), streak reset, fog, plate jolts
 // The right plate nudges after every find and jolts on a wrong click, so
 // differences physically move and must be re-scanned.
 (function (g) {
@@ -17,7 +18,8 @@
   TT.COUNTS_LINE = '24 scenes · 8 flaws a scene · 192 hidden differences · 6 harbor zones';
   TT.TITLE_COUNTS = { scenes: 24, perScene: 8, total: 192, zones: 6 };
 
-  TT.SCORE = { FIND: 100, WRONG: 40, LENS_FIND: 50, STREAK_STEP: 10, STREAK_CAP: 9, BANK_BONUS: 100 };
+  TT.SCORE = { FIND: 100, WRONG: 40, BANK_WRONG: 80, LENS_FIND: 50, STREAK_STEP: 10, STREAK_CAP: 9, BANK_BONUS: 200 };
+  TT.wrongCost = function (st) { return st.banked ? TT.SCORE.BANK_WRONG : TT.SCORE.WRONG; };
   TT.FOG_MS = 3500;
   TT.PLATE_MAX = 30;
   var NUDGES = [10, -8, 12, -6, 14, -10, 8, -12];
@@ -50,7 +52,7 @@
       plate: 0,
       plateShown: 0,
       fogs: [],
-      line: { base: 0, streakBonus: 0, bankBonus: 0, wrongCount: 0, lensFinds: 0, manualFinds: 0 },
+      line: { base: 0, streakBonus: 0, bankBonus: 0, wrongCount: 0, wrongCost: 0, lensFinds: 0, manualFinds: 0 },
       lastEvent: null
     };
   };
@@ -64,6 +66,8 @@
     // first find of a scene uses NUDGES[0].
     var k = Math.max(0, st.finds + st.line.lensFinds - 1);
     var d = NUDGES[Math.min(k, NUDGES.length - 1)];
+    // A sealed bank makes the tide run harder: every nudge grows by 6.
+    if (st.banked) d += (d >= 0 ? 6 : -6);
     st.plate = Math.max(-TT.PLATE_MAX, Math.min(TT.PLATE_MAX, st.plate + d));
   }
 
@@ -76,7 +80,7 @@
     if (TT.remain(st) === 0 && !st.cleared) {
       st.cleared = true;
       st.stars = TT.starsFor(st.score);
-      st.lensBanked = !st.lensSpent && st.line.lensFinds === 0;
+      st.lensBanked = !!st.banked && !st.lensSpent;
     }
   }
 
@@ -89,7 +93,7 @@
       st.lensAvailable = false;
       pts = TT.SCORE.LENS_FIND;
     } else {
-      var lastUnaided = TT.remain(st) === 1 && !st.lensSpent;
+      var lastUnaided = TT.remain(st) === 1 && st.banked;
       var bonus = Math.min(st.streak, TT.SCORE.STREAK_CAP) * TT.SCORE.STREAK_STEP;
       st.line.base += TT.SCORE.FIND;
       st.line.streakBonus += bonus;
@@ -124,14 +128,16 @@
       var pts = applyFind(st, diff, false);
       return { result: 'find', diff: diff, pts: pts };
     }
+    var cost = TT.wrongCost(st);
     st.wrong++;
     st.line.wrongCount++;
-    st.score -= TT.SCORE.WRONG;
+    st.line.wrongCost += cost;
+    st.score -= cost;
     st.streak = 0;
-    st.fogs.push({ side: side, x: sx, y: y, until: (nowMs || 0) + TT.FOG_MS });
+    st.fogs.push({ side: side, x: sx, y: y, cost: cost, until: (nowMs || 0) + TT.FOG_MS });
     joltPlate(st);
-    st.lastEvent = { type: 'wrong', pts: -TT.SCORE.WRONG };
-    return { result: 'wrong', pts: -TT.SCORE.WRONG };
+    st.lastEvent = { type: 'wrong', pts: -cost };
+    return { result: 'wrong', pts: -cost };
   };
 
   // Spend the one lens: reveals the first unfound difference at half score.
@@ -147,9 +153,10 @@
     return null;
   };
 
-  // Bank the lens: locks it away unused. Finding the last difference
-  // unaided then doubles its base (the +100 bank bonus). Finding it
-  // unaided without pressing bank pays the same bonus - banking by nerve.
+  // Seal the bank: locks the lens away unused. Finding the last
+  // difference unaided then triples its base (the +200 bank bonus), but
+  // wrong clicks cost double and the plate slides harder from now on.
+  // Clearing with the lens merely unspent (never sealed) pays no bonus.
   TT.bankLens = function (st) {
     if (st.cleared || st.lensSpent || st.banked) return false;
     st.banked = true;
@@ -159,7 +166,7 @@
 
   TT.lineCheck = function (st) {
     return st.line.base + st.line.streakBonus + st.line.bankBonus -
-      st.line.wrongCount * TT.SCORE.WRONG === st.score;
+      (st.line.wrongCost || 0) === st.score;
   };
 
   // --- campaign -----------------------------------------------------------

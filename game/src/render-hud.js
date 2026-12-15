@@ -10,10 +10,10 @@
     var L = st.line;
     var s = 'SCORE ' + st.score + ' = ' + L.base + ' base';
     if (L.streakBonus > 0) s += ' + ' + L.streakBonus + ' streak';
-    if (L.bankBonus > 0) s += ' + ' + L.bankBonus + ' BANK x2';
-    if (L.wrongCount > 0) s += ' - ' + L.wrongCount + 'x40 wrong';
+    if (L.bankBonus > 0) s += ' + ' + L.bankBonus + ' BANK x3';
+    if (L.wrongCount > 0) s += ' -' + (L.wrongCost || 0) + ' wrong';
     if (L.lensFinds > 0) s += ' (1 lens find at half)';
-    s += '   |   finds x100 + streak - wrong x40';
+    s += '   |   finds x100 + streak - wrong x40 (x80 banked)';
     return s;
   };
 
@@ -84,7 +84,7 @@
     ctx.fillText('STREAK x' + st.streak + '   BEST x' + st.bestStreak, 1262, 62);
     ctx.font = '12px Verdana, sans-serif';
     ctx.fillStyle = '#9c8f78';
-    ctx.fillText('WRONG x' + st.wrong + ' (-40 each)', 1262, 82);
+    ctx.fillText('WRONG x' + st.wrong + (st.banked ? ' (-80 banked each)' : ' (-40 each)'), 1262, 82);
 
     // wrong flash vignette edge
     if (app.wrongFlashUntil && app.time < app.wrongFlashUntil) {
@@ -111,7 +111,7 @@
 
     var bankDim = st.lensSpent || st.cleared;
     var bankLabel1 = st.banked ? 'LENS BANKED' : 'BANK LENS [B]';
-    var bankLabel2 = st.banked ? 'last flaw unaided pays DOUBLE' : 'keep it: last flaw unaided pays x2';
+    var bankLabel2 = st.banked ? 'last flaw unaided pays TRIPLE (+200)' : 'seal it: last pays x3, wrong x80, plate slides more';
     button(ctx, lay.bankBtn, bankLabel1, bankLabel2, '#ffb02e', bankDim && !st.banked);
 
     button(ctx, lay.pauseBtn, 'PAUSE [Esc]', 'P pause - M mute - F full', '#6b5f4c', false, '#f5ead6');
@@ -120,7 +120,7 @@
     ctx.textAlign = 'left';
     ctx.font = 'bold 14px Verdana, sans-serif';
     ctx.fillStyle = '#ffb02e';
-    ctx.fillText('PLATE ' + (st.plate >= 0 ? '+' : '') + st.plate + ' - slides every find', 18, lay.choices.y + 40);
+    ctx.fillText('PLATE ' + (st.plate >= 0 ? '+' : '') + st.plate + (st.banked ? ' - BANKED: slides harder, wrong x80' : ' - slides every find'), 18, lay.choices.y + 40);
 
     // footer strip: counts identical to the title, word for word
     ctx.fillStyle = '#241a10';
