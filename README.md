@@ -27,8 +27,9 @@ the lens and bank multipliers shown the moment they apply.
 - **Keys:** `L` spend lens · `B` bank lens · `Tab` next scene ·
   arrow keys + `Enter` in the atlas · `Esc`/`P` pause · `M` mute ·
   `F` fullscreen.
-- **Clock:** the HUD counts your elapsed hunt time per scene (no time
-  limit - it holds still while paused, so speedruns stay honest).
+- **Clock:** the HUD counts your elapsed hunt time per scene against a
+  1:30 par per scene (no hard limit - it holds still while paused, so
+  speedruns stay honest; past par the clock turns red).
 
 ## The one-lens choice (signature mechanism)
 
@@ -56,7 +57,7 @@ best streak, lens banks).
   added object, moved, rotated, scaled, flipped
 - **24 object types** drawn as flat vector illustration (boats, sailboats,
   crates, barrels, buoys, gulls, flags, nets, stalls, lanterns, lighthouses
-  and more), about 30 per scene, all seeded and reproducible
+  and more), about 38 per scene, all seeded and reproducible
 - **4 compositions per zone**: each variant owns its own placement band,
   scale band, density and one large hero subject, with its own sun
   position, far-shore skyline and lit windows - the 24 scenes are staged
