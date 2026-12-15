@@ -53,6 +53,7 @@
       TT.bankLens(st);
       for (var i = 0; i < st.scene.diffs.length; i++) findViaLeft(app, st.scene.diffs[i]);
       TT.recordClear(app.campaign, st);
+      app.sceneElapsed = 62000;
       app.screen = 'reward';
       app.rewardAt = 0;
       return;
@@ -62,6 +63,7 @@
     app.startScene(10);
     var st2 = app.state;
     for (var j = 0; j < 4; j++) findViaLeft(app, st2.scene.diffs[j]);
+    app.sceneElapsed = 47000;
     app.flash = null;
     app.screen = 'play';
   };

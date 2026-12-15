@@ -100,6 +100,7 @@
     return {
       id: sceneId,
       zoneIdx: Math.floor(idx / 4),
+      variantIdx: v,
       zoneName: zone.name,
       variant: zone.variants[v],
       name: zone.name + ' ' + ['I', 'II', 'III', 'IV'][v] + ' - ' + zone.variants[v],
@@ -107,38 +108,69 @@
     };
   };
 
+  // Per-variant composition (Round 3 polish): the four scenes of a zone
+  // used to share one placement band, so they read as recolours of each
+  // other. Each variant now owns a vertical band, a scale band, a density
+  // and one large hero anchor (a big subject the eye lands on first, the
+  // way the front-ranked entries stage theirs). All still seeded per scene.
+  var VARIANT_BANDS = [
+    { y0: 120, y1: 620, s0: 95, s1: 135, want: 30, hero: [230, 300] },
+    { y0: 140, y1: 675, s0: 82, s1: 122, want: 32, hero: [500, 380] },
+    { y0: 180, y1: 695, s0: 78, s1: 112, want: 34, hero: [770, 330] },
+    { y0: 120, y1: 695, s0: 88, s1: 140, want: 30, hero: [500, 480] }
+  ];
+
   // Place ~30 objects on a jittered grid with rejection sampling so nothing
   // overlaps badly. Deterministic for a given seed.
   TT.buildObjects = function (sceneId) {
     var meta = TT.sceneMeta(sceneId);
     var zone = ZONES[meta.zoneIdx];
+    var band = VARIANT_BANDS[meta.variantIdx];
     var rng = TT.makeRng(meta.seed);
     var objs = [];
     var tries = 0;
-    var want = 30;
-    while (objs.length < want && tries < 900) {
+    var want = band.want;
+    function freshColors() {
+      var color = rng.pick(zone.palette);
+      var accent = rng.pick(zone.palette);
+      if (accent === color) accent = rng.pick(zone.palette);
+      return { color: color, accent: accent };
+    }
+    // Hero anchor first: one big zone-defining subject (the pool's first
+    // type) at the variant's staging point, scaled up so the subject fills
+    // the frame the way front-ranked thumbnails do.
+    var heroCols = freshColors();
+    objs.push({
+      id: 'o0',
+      type: zone.pool[0],
+      x: band.hero[0], y: band.hero[1],
+      s: 1.45,
+      rot: 0,
+      flip: false,
+      color: heroCols.color,
+      accent: heroCols.accent
+    });
+    while (objs.length < want && tries < 4000) {
       tries++;
       var type = rng.pick(zone.pool);
       var x = Math.round(rng.range(85, 915));
-      var y = Math.round(rng.range(120, 675));
+      var y = Math.round(rng.range(band.y0, band.y1));
       var ok = true;
       for (var i = 0; i < objs.length; i++) {
         var dx = objs[i].x - x, dy = objs[i].y - y;
         if (dx * dx + dy * dy < 112 * 112) { ok = false; break; }
       }
       if (!ok) continue;
-      var color = rng.pick(zone.palette);
-      var accent = rng.pick(zone.palette);
-      if (accent === color) accent = rng.pick(zone.palette);
+      var cols = freshColors();
       objs.push({
         id: 'o' + objs.length,
         type: type,
         x: x, y: y,
-        s: Math.round(rng.range(82, 122)) / 100,
+        s: Math.round(rng.range(band.s0, band.s1)) / 100,
         rot: 0,
         flip: false,
-        color: color,
-        accent: accent
+        color: cols.color,
+        accent: cols.accent
       });
     }
     return { meta: meta, zone: zone, objects: objs };

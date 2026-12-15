@@ -84,7 +84,9 @@
     ctx.fillText('STREAK x' + st.streak + '   BEST x' + st.bestStreak, 1262, 62);
     ctx.font = '12px Verdana, sans-serif';
     ctx.fillStyle = '#9c8f78';
-    ctx.fillText('WRONG x' + st.wrong + (st.banked ? ' (-80 banked each)' : ' (-40 each)'), 1262, 82);
+    var elapsedSec = Math.floor((app.sceneElapsed || 0) / 1000);
+    var clockText = Math.floor(elapsedSec / 60) + ':' + ('0' + (elapsedSec % 60)).slice(-2);
+    ctx.fillText('WRONG x' + st.wrong + (st.banked ? ' (-80 banked each)' : ' (-40 each)') + '   TIME ' + clockText, 1262, 82);
 
     // wrong flash vignette edge
     if (app.wrongFlashUntil && app.time < app.wrongFlashUntil) {

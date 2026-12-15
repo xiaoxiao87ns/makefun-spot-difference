@@ -17,6 +17,7 @@
     wrongFlashUntil: 0,
     wrongAt: 0,
     rewardAt: 0,
+    sceneElapsed: 0,
     atlasIndex: 0,
     screenButtons: [],
     bursts: [],
@@ -36,6 +37,7 @@
 
   app.startScene = function (sceneId) {
     app.state = TT.newSceneState(sceneId);
+    app.sceneElapsed = 0;
     app.screen = 'play';
     app.hover = null;
     app.flash = null;
@@ -118,6 +120,9 @@
     app.time += dt;
     var st = app.state;
     if (st) {
+      // elapsed hunt clock (visual only, no time limit): runs while the
+      // scene is live, holds still in pause and once cleared
+      if (app.screen === 'play' && !st.cleared) app.sceneElapsed += dt;
       // plate slide animation (visual only; logic uses the target offset)
       st.plateShown += (st.plate - st.plateShown) * Math.min(1, dt / 90);
       if (Math.abs(st.plate - st.plateShown) < 0.05) st.plateShown = st.plate;

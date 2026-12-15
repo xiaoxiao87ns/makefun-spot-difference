@@ -51,7 +51,7 @@
     ctx.translate(rect.x, rect.y);
     ctx.scale(lay.scale, lay.scale);
     if (side === 'R') ctx.translate(plateShown + (shake || 0), 0);
-    TT.drawBackground(ctx, scene.zone, scene.meta.zoneIdx);
+    TT.drawBackground(ctx, scene.zone, scene.meta.zoneIdx, scene.meta.variantIdx);
     var objs = side === 'R' ? scene.right : scene.left;
     for (var i = 0; i < objs.length; i++) TT.drawObject(ctx, objs[i]);
     ctx.restore();

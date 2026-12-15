@@ -308,35 +308,63 @@
     ctx.rotate((o.rot || 0) * Math.PI / 180);
     var s = o.s * (o.flip ? -1 : 1);
     ctx.scale(s, o.s);
+    // Ground shadow (Round 3 depth pass): a soft ellipse under every
+    // subject grounds the flat vector art and makes the big hero read
+    // as standing in the scene instead of floating on it.
+    ctx.fillStyle = 'rgba(20,14,8,0.20)';
+    ctx.beginPath();
+    ctx.ellipse(4, 44, 46, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
     fn(ctx, o);
     ctx.restore();
   };
 
   var STARS = [[120, 70, 3], [300, 120, 2], [520, 60, 3], [700, 150, 2], [880, 80, 3], [210, 180, 2], [640, 100, 2], [420, 170, 2], [60, 220, 2], [950, 200, 3]];
 
-  TT.drawBackground = function (ctx, zone, zoneIdx) {
+  // variantIdx (0..3) shifts the sun, the far skyline and the ground
+  // texture per scene, so the four scenes of a zone stop sharing one
+  // backdrop (Round 3 composition pass). Defaults to 0 for old callers.
+  TT.drawBackground = function (ctx, zone, zoneIdx, variantIdx) {
+    var vi = variantIdx || 0;
     var W = TT.SCENE_W, H = TT.SCENE_H;
     var grad = ctx.createLinearGradient(0, 0, 0, 470);
     grad.addColorStop(0, zone.sky[0]);
     grad.addColorStop(1, zone.sky[1]);
     ctx.fillStyle = grad;
     ctx.fillRect(-90, -10, W + 180, 480);
-    // sun / moon
+    // sun / moon (slides per variant)
     var night = (zoneIdx === 2 || zoneIdx === 5);
+    var sunX = 828 - vi * 120, sunY = 104 + (vi % 2) * 26;
     ctx.fillStyle = night ? '#f2ecd8' : '#fff3c4';
-    circ(ctx, 828, 104, night ? 34 : 44); ctx.fill();
+    circ(ctx, sunX, sunY, night ? 34 : 44); ctx.fill();
+    ctx.fillStyle = night ? 'rgba(242,236,216,0.18)' : 'rgba(255,243,196,0.25)';
+    circ(ctx, sunX, sunY, night ? 52 : 66); ctx.fill();
     if (night) {
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      STARS.forEach(function (s) { circ(ctx, s[0], s[1], s[2]); ctx.fill(); });
+      STARS.forEach(function (s) { circ(ctx, s[0] + vi * 17, s[1] + (vi % 2) * 9, s[2]); ctx.fill(); });
     }
-    // distant band: sea or rooftops silhouette
+    // distant band: sea or rooftops silhouette, heights seeded per variant
     ctx.fillStyle = zone.far;
     ctx.beginPath();
     ctx.moveTo(-90, 470);
     var bumps = [-90, 60, 180, 320, 470, 620, 780, 920, 1090];
-    var heights = [452, 428, 446, 420, 440, 432, 448, 426, 444];
-    for (var i = 0; i < bumps.length; i++) ctx.lineTo(bumps[i], heights[i]);
+    var baseHeights = [452, 428, 446, 420, 440, 432, 448, 426, 444];
+    var hseed = 777 + zoneIdx * 131 + vi * 977;
+    for (var i = 0; i < bumps.length; i++) {
+      hseed = (hseed * 1103515245 + 12345) >>> 0;
+      ctx.lineTo(bumps[i], baseHeights[i] + (hseed % 17) - 8);
+    }
     ctx.lineTo(1090, 470); ctx.closePath(); ctx.fill();
+    // lit windows on the far shore: tiny depth cues, seeded per variant
+    ctx.fillStyle = 'rgba(255,214,120,0.75)';
+    var wseed = 31337 + zoneIdx * 733 + vi * 389;
+    for (var wn = 0; wn < 22; wn++) {
+      wseed = (wseed * 1103515245 + 12345) >>> 0;
+      var wdx = (wseed % 1040) - 20;
+      wseed = (wseed * 1103515245 + 12345) >>> 0;
+      var wdy = 424 + (wseed % 34);
+      ctx.fillRect(wdx, wdy, 7, 9);
+    }
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
     for (var w = 0; w < 7; w++) {
       var wx = 40 + w * 150 + ((w * 73) % 60);
@@ -348,7 +376,7 @@
     ctx.fillStyle = zone.groundLine;
     ctx.fillRect(-90, 468, W + 180, 6);
     ctx.fillStyle = 'rgba(0,0,0,0.14)';
-    var seed = 12345 + zoneIdx * 999;
+    var seed = 12345 + zoneIdx * 999 + vi * 27183;
     for (var d = 0; d < 46; d++) {
       seed = (seed * 1103515245 + 12345) >>> 0;
       var dx = (seed % 1120) - 60;
