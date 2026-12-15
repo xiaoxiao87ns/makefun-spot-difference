@@ -114,14 +114,16 @@
   // and one large hero anchor (a big subject the eye lands on first, the
   // way the front-ranked entries stage theirs). All still seeded per scene.
   var VARIANT_BANDS = [
-    { y0: 120, y1: 620, s0: 95, s1: 135, want: 30, hero: [230, 300] },
-    { y0: 140, y1: 675, s0: 82, s1: 122, want: 32, hero: [500, 380] },
-    { y0: 180, y1: 695, s0: 78, s1: 112, want: 34, hero: [770, 330] },
-    { y0: 120, y1: 695, s0: 88, s1: 140, want: 30, hero: [500, 480] }
+    { y0: 120, y1: 620, s0: 106, s1: 151, want: 36, hero: [230, 300] },
+    { y0: 140, y1: 675, s0: 92, s1: 137, want: 38, hero: [500, 380] },
+    { y0: 180, y1: 695, s0: 87, s1: 125, want: 40, hero: [770, 330] },
+    { y0: 120, y1: 695, s0: 99, s1: 157, want: 36, hero: [500, 480] }
   ];
 
-  // Place ~30 objects on a jittered grid with rejection sampling so nothing
-  // overlaps badly. Deterministic for a given seed.
+  // Place ~38 objects with rejection sampling so nothing overlaps badly.
+  // Final polish: denser packing and larger subjects fill the plates the
+  // way front-ranked thumbnails do (Round 3 plates read sparse in the
+  // lower half). Deterministic for a given seed.
   TT.buildObjects = function (sceneId) {
     var meta = TT.sceneMeta(sceneId);
     var zone = ZONES[meta.zoneIdx];
@@ -144,13 +146,13 @@
       id: 'o0',
       type: zone.pool[0],
       x: band.hero[0], y: band.hero[1],
-      s: 1.45,
+      s: 1.7,
       rot: 0,
       flip: false,
       color: heroCols.color,
       accent: heroCols.accent
     });
-    while (objs.length < want && tries < 4000) {
+    while (objs.length < want && tries < 12000) {
       tries++;
       var type = rng.pick(zone.pool);
       var x = Math.round(rng.range(85, 915));
@@ -158,7 +160,7 @@
       var ok = true;
       for (var i = 0; i < objs.length; i++) {
         var dx = objs[i].x - x, dy = objs[i].y - y;
-        if (dx * dx + dy * dy < 112 * 112) { ok = false; break; }
+        if (dx * dx + dy * dy < 92 * 92) { ok = false; break; }
       }
       if (!ok) continue;
       var cols = freshColors();

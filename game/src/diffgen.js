@@ -127,14 +127,32 @@
         d.label = info.label + ' missing';
       } else if (kind === 'added') {
         var placed = null;
-        for (var t = 0; t < 300 && !placed; t++) {
+        for (var t = 0; t < 3000 && !placed; t++) {
           var ex = Math.round(rng.range(90, 910));
           var ey = Math.round(rng.range(120, 670));
-          if (farFromAll(ex, ey, left, 125) && farFromAll(ex, ey, centers, 150)) {
+          if (farFromAll(ex, ey, left, 110) && farFromAll(ex, ey, centers, 130)) {
             placed = { x: ex, y: ey };
           }
         }
-        if (!placed) placed = { x: anchor.x + 60, y: anchor.y - 40 };
+        // Denser Final scenes can leave no strict spot: relax the
+        // object-distance (still clear of neighbours) but never the
+        // centre spacing, so diff centres stay >=100 apart.
+        for (var t2 = 0; t2 < 3000 && !placed; t2++) {
+          var ex2 = Math.round(rng.range(90, 910));
+          var ey2 = Math.round(rng.range(120, 670));
+          if (farFromAll(ex2, ey2, left, 72) && farFromAll(ex2, ey2, centers, 115)) {
+            placed = { x: ex2, y: ey2 };
+          }
+        }
+        if (!placed) {
+          for (var ring = 0; ring < 24 && !placed; ring++) {
+            var ra = ring * (Math.PI / 12);
+            var rx2 = Math.round(Math.max(90, Math.min(910, anchor.x + Math.cos(ra) * 150)));
+            var ry2 = Math.round(Math.max(120, Math.min(670, anchor.y + Math.sin(ra) * 150)));
+            if (farFromAll(rx2, ry2, centers, 115)) placed = { x: rx2, y: ry2 };
+          }
+        }
+        if (!placed) placed = { x: Math.max(90, Math.min(910, anchor.x + 130)), y: Math.max(120, Math.min(670, anchor.y - 70)) };
         var extra = {
           id: 'extra-' + d.id,
           type: rng.pick(zone.pool),

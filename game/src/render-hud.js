@@ -83,10 +83,14 @@
     ctx.fillStyle = '#e8d9bd';
     ctx.fillText('STREAK x' + st.streak + '   BEST x' + st.bestStreak, 1262, 62);
     ctx.font = '12px Verdana, sans-serif';
-    ctx.fillStyle = '#9c8f78';
     var elapsedSec = Math.floor((app.sceneElapsed || 0) / 1000);
     var clockText = Math.floor(elapsedSec / 60) + ':' + ('0' + (elapsedSec % 60)).slice(-2);
-    ctx.fillText('WRONG x' + st.wrong + (st.banked ? ' (-80 banked each)' : ' (-40 each)') + '   TIME ' + clockText, 1262, 82);
+    // Par clock (Final polish): every scene carries a 1:30 par. Beating
+    // par is the speedrun target; running past it turns the clock red.
+    // No hard limit and no score change - par is a visible target, the
+    // elapsed clock stays honest (holds in pause).
+    ctx.fillStyle = elapsedSec > 90 ? '#ff5d47' : '#9c8f78';
+    ctx.fillText('WRONG x' + st.wrong + (st.banked ? ' (-80 banked each)' : ' (-40 each)') + '   TIME ' + clockText + ' / PAR 1:30', 1262, 82);
 
     // wrong flash vignette edge
     if (app.wrongFlashUntil && app.time < app.wrongFlashUntil) {
