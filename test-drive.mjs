@@ -143,8 +143,8 @@ function emptySpot(st) {
     TT.settlePlate(st);
   }
   check('plate nudge sequence after 8 finds', seq.join(',') === '10,2,14,8,22,12,20,8', seq.join(','));
-  check('clean run score exactly 1180 (banked by nerve, streak 0..70)',
-    st.score === 1180 && st.cleared && st.stars === 3 && st.lensBanked === true, String(st.score));
+  check('clean run score exactly 1080 (unbanked, no bonus, streak 0..70)',
+    st.score === 1080 && st.cleared && st.stars === 3 && st.lensBanked === false && st.line.bankBonus === 0, String(st.score));
   check('line invariant holds (clean run)', TT.lineCheck(st));
 }
 {
@@ -201,12 +201,26 @@ function emptySpot(st) {
   check('line invariant (lens run)', TT.lineCheck(st));
 }
 {
-  // bank path: press B, lens locked, last find doubled
+  // bank path: press B, lens locked, last find tripled (+200)
   const st = TT.newSceneState(4);
   check('bank locks lens', TT.bankLens(st) === true && TT.useLens(st) === null && st.banked === true);
   for (const d of st.scene.diffs) { TT.clickAt(st, 'L', d.lx, d.ly, 0); TT.settlePlate(st); }
-  check('bank run total = 1180 with +100 BANK bonus', st.cleared && st.score === 1180 && st.line.bankBonus === 100, String(st.score));
+  check('bank run total = 1280 with +200 BANK bonus', st.cleared && st.score === 1280 && st.line.bankBonus === 200 && st.lensBanked === true, String(st.score));
   check('line invariant (bank run)', TT.lineCheck(st));
+}
+{
+  // sealed bank is a gamble: wrong clicks cost 80 and the plate slides harder
+  const st = TT.newSceneState(4);
+  const spot = emptySpot(st);
+  TT.bankLens(st);
+  const w = TT.clickAt(st, 'L', spot.x, spot.y, 0);
+  check('banked wrong click costs -80', w.result === 'wrong' && w.pts === -80 && st.score === -80 && st.fogs[0].cost === 80, JSON.stringify(w));
+  const st2 = TT.newSceneState(4);
+  TT.bankLens(st2);
+  const d0 = st2.scene.diffs[0];
+  TT.clickAt(st2, 'L', d0.lx, d0.ly, 0);
+  check('banked first nudge = 10+6 = 16 (slides harder)', st2.plate === 16, String(st2.plate));
+  check('line invariant (banked wrong)', TT.lineCheck(st));
 }
 {
   // lens spent on the very last diff: half score, no bank
@@ -230,7 +244,7 @@ function emptySpot(st) {
   TT.clickAt(st, 'L', ds[3].lx, ds[3].ly, 0);  // +110 -> 380
   check('streak reset arithmetic exact (380)', st.score === 380 && st.streak === 2, String(st.score));
   check('arith line prints computed numbers',
-    TT.arithLine(st).includes('SCORE 380') && TT.arithLine(st).includes('1x40 wrong'), TT.arithLine(st));
+    TT.arithLine(st).includes('SCORE 380') && TT.arithLine(st).includes('-40 wrong'), TT.arithLine(st));
   check('line invariant (mixed)', TT.lineCheck(st));
 }
 
@@ -245,9 +259,9 @@ function emptySpot(st) {
       TT.settlePlate(st);
       if (!TT.lineCheck(st)) { ok = false; why = 'line broke scene ' + id; }
     });
-    if (!st.cleared || st.score !== 1180 || st.wrong !== 0) { ok = false; why = 'scene ' + id + ' score ' + st.score; }
+    if (!st.cleared || st.score !== 1080 || st.wrong !== 0) { ok = false; why = 'scene ' + id + ' score ' + st.score; }
   }
-  check('full 24-scene playthrough: all clear at 1180, line always exact', ok, why);
+  check('full 24-scene playthrough: all clear at 1080, line always exact', ok, why);
 }
 
 // --- stars thresholds -------------------------------------------------------
@@ -268,9 +282,9 @@ check('stars: 900+ = 3, 620+ = 2, else 1',
   TT.clickAt(st2, 'L', spot.x, spot.y, 0);
   for (const d of st2.scene.diffs) { TT.clickAt(st2, 'L', d.lx, d.ly, 0); TT.settlePlate(st2); }
   TT.recordClear(camp, st2);
-  check('campaign keeps best run (worse replay ignored)', camp.scenes[9].score === good && good === 1180);
+  check('campaign keeps best run (worse replay ignored)', camp.scenes[9].score === good && good === 1080);
   const t = TT.campaignTotals(camp);
-  check('totals arithmetic', t.cleared === 1 && t.totalScore === 1180 && t.finds === 8 && t.lensBanks === 1 && t.stars === 3);
+  check('totals arithmetic', t.cleared === 1 && t.totalScore === 1080 && t.finds === 8 && t.lensBanks === 0 && t.stars === 3);
   const audit = TT.settlement(camp);
   check('settlement accuracy 100% clean', audit.accuracy === 100);
   const camp2 = TT.defaultCampaign();

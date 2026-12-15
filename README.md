@@ -9,8 +9,8 @@ near-identical harbor prints sit side by side - each about 44% of the frame
 width, fully illustrated on canvas. Click the 8 flaws in each scene; found
 flaws get numbered rings and the big REMAIN counter counts down what is
 still hiding. Every point is printed as one arithmetic line:
-`score = finds x100 + streak bonus - wrong x40`, with the lens and bank
-multipliers shown the moment they apply.
+`score = finds x100 + streak bonus - wrong x40 (x80 while banked)`, with
+the lens and bank multipliers shown the moment they apply.
 
 ## How to play
 
@@ -21,8 +21,9 @@ multipliers shown the moment they apply.
   nudges after every correct find and jolts harder on a wrong click, so
   the differences physically move and every find forces a re-scan. The
   plate offset is shown on its rail above the right print.
-- **Wrong clicks hurt twice:** -40 points, the streak resets, a fog patch
-  covers part of that print for a few seconds, and the plate jolts.
+- **Wrong clicks hurt twice:** -40 points (-80 once the bank is sealed),
+  the streak resets, a fog patch covers part of that print for a few
+  seconds, and the plate jolts.
 - **Keys:** `L` spend lens · `B` bank lens · `Tab` next scene ·
   arrow keys + `Enter` in the atlas · `Esc`/`P` pause · `M` mute ·
   `F` fullscreen.
@@ -33,9 +34,11 @@ Each scene carries exactly **one lens**. Two real buttons, one sentence:
 
 - **SPEND LENS [L]** - reveals one unfound flaw right now, but that find
   pays half score (+50 instead of +100) and the bank bonus is gone.
-- **BANK LENS [B]** - locks the lens away unused. Find the last remaining
-  flaw unaided and its base score doubles (+100 extra). Nerve is paid;
-  the reward card prints which way you went.
+- **BANK LENS [B]** - seals the lens away unused. Find the last remaining
+  flaw unaided and its base score triples (+200 extra) - but sealing is a
+  real gamble: wrong clicks then cost x80 and the tide plate slides
+  harder after every find. Clearing with the lens merely unspent (never
+  sealed) pays no bonus. The reward card prints which way you went.
 
 Streaks pay +10 per consecutive find (capped at +90). Scene scores grade
 into 1-3 stars at 620 / 900 points; your best run of every scene feeds the
